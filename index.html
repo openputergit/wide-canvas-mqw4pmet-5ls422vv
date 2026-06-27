@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeRent - Secured Smart Rental Ecosystem</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f5fa',
+                            100: '#e1ebf4',
+                            200: '#c8dcfa',
+                            500: '#4682B4', // Slate Blue/Steel Blue matching the wireframe color profile
+                            600: '#3a708c',
+                            700: '#2b546b',
+                            800: '#1b3240',
+                            900: '#0d1921',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #4682B4 0%, #1b3240 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- TOP HEADER / NAV -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40 transition-all shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('explore')">
+                    <div class="p-2.5 bg-brand-500 text-white rounded-xl shadow-md shadow-brand-500/20 flex items-center justify-center">
+                        <i class="bi bi-house-door-fill text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold tracking-tight text-brand-900 flex items-center gap-1.5">
+                            SafeRent <span class="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">Verify First</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs (Desktop) -->
+                <nav class="hidden md:flex items-center space-x-1">
+                    <button onclick="switchTab('explore')" id="nav-explore" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-brand-600 bg-brand-50">
+                        <i class="bi bi-search mr-1.5"></i> Find Rentals
+                    </button>
+                    <button onclick="switchTab('tenant')" id="nav-tenant" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-50">
+                        <i class="bi bi-person-workspace mr-1.5"></i> Tenant Portal
+                    </button>
+                    <button onclick="switchTab('landlord')" id="nav-landlord" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-50">
+                        <i class="bi bi-building-gear mr-1.5"></i> Landlord Hub
+                    </button>
+                    <button onclick="switchTab('security')" id="nav-security" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-50">
+                        <i class="bi bi-shield-check mr-1.5"></i> Trust & Security
+                    </button>
+                </nav>
+
+                <!-- Action Button Group -->
+                <div class="flex items-center gap-3">
+                    <!-- Notifications Dropdown Trigger -->
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="p-2 text-slate-500 hover:bg-slate-100 rounded-full relative transition-all">
+                            <i class="bi bi-bell text-lg"></i>
+                            <span class="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
+                        </button>
+                        <!-- Dropdown Panel -->
+                        <div id="notifications-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                                <span class="font-semibold text-slate-700 text-sm">Notifications</span>
+                                <span onclick="clearNotifications()" class="text-xs text-brand-500 hover:underline cursor-pointer">Clear All</span>
+                            </div>
+                            <div id="notification-list" class="divide-y divide-slate-50 max-h-64 overflow-y-auto">
+                                <!-- Dynamic notifications inject here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trust Status Badge / User Account -->
+                    <div class="flex items-center gap-2 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 text-emerald-800 py-1.5 px-3 rounded-full text-xs font-semibold select-none">
+                        <i class="bi bi-patch-check-fill text-emerald-500"></i>
+                        <span>Identity Checked</span>
+                    </div>
+
+                    <!-- Verification Button -->
+                    <button id="btn-verify-now" onclick="openVerificationModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-all animate-pulse">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Complete Verification
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE TABS BAR (STK ON BOTTOM FOR OPTIMAL MOBILE EXPERIENCE) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 py-2 z-40 flex justify-around items-center px-2">
+        <button onclick="switchTab('explore')" class="flex flex-col items-center gap-0.5 text-xs font-semibold text-brand-500 transition-all" id="mobile-nav-explore">
+            <i class="bi bi-search text-lg"></i>
+            <span>Rentals</span>
+        </button>
+        <button onclick="switchTab('tenant')" class="flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-400 transition-all" id="mobile-nav-tenant">
+            <i class="bi bi-person-workspace text-lg"></i>
+            <span>Tenant</span>
+        </button>
+        <button onclick="switchTab('landlord')" class="flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-400 transition-all" id="mobile-nav-landlord">
+            <i class="bi bi-building-gear text-lg"></i>
+            <span>Landlord</span>
+        </button>
+        <button onclick="switchTab('security')" class="flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-400 transition-all" id="mobile-nav-security">
+            <i class="bi bi-shield-check text-lg"></i>
+            <span>Trust</span>
+        </button>
+    </div>
+
+    <!-- MAIN WRAPPER -->
+    <main class="flex-grow pb-16 md:pb-6">
+
+        <!-- ================= EXPLORE PORTAL ================= -->
+        <section id="section-explore" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <!-- Search & Filters Panel -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                    <div class="relative">
+                        <i class="bi bi-search absolute left-3 top-3.5 text-slate-400"></i>
+                        <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Enter address, city or pin..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-brand-500 text-sm">
+                    </div>
+                    <div>
+                        <select id="filter-budget" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-brand-500 text-sm">
+                            <option value="">Any Budget</option>
+                            <option value="15000">Below ₹15,000/mo</option>
+                            <option value="30000">₹15,000 - ₹30,000/mo</option>
+                            <option value="50000">₹30,000 - ₹50,000/mo</option>
+                            <option value="999999">Over ₹50,000/mo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="filter-rooms" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-brand-500 text-sm">
+                            <option value="">Any Configuration</option>
+                            <option value="1 BHK">1 BHK</option>
+                            <option value="2 BHK">2 BHK</option>
+                            <option value="3 BHK">3 BHK</option>
+                            <option value="4 BHK">4 BHK+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button onclick="resetFilters()" class="w-full border border-slate-200 hover:border-brand-500 hover:text-brand-600 transition-all px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5">
+                            <i class="bi bi-arrow-counterclockwise"></i> Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Split: Map vs Listings Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left: List View -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold tracking-tight text-slate-800">Verified Direct Rentals</h2>
+                            <p class="text-xs text-slate-500">Every property checks out mathematically. Fully insured smart verification.</p>
+                        </div>
+                        <span id="results-count" class="text-xs bg-slate-100 text-slate-600 font-medium py-1 px-2.5 rounded-full">Finding matches...</span>
+                    </div>
+
+                    <!-- Dynamic Listings -->
+                    <div id="listings-grid" class="space-y-4">
+                        <!-- Instantiated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right: Simulated Live Live Map Integration -->
+                <div class="lg:col-span-5 relative">
+                    <div class="sticky top-24 bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm h-[560px] flex flex-col">
+                        <!-- Mock Map Header -->
+                        <div class="p-3 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                            <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i class="bi bi-compass text-brand-500"></i> Interactive Verification Heatmap
+                            </span>
+                            <div class="flex gap-1.5">
+                                <span class="h-2 w-2 rounded-full bg-emerald-500 self-center"></span>
+                                <span class="text-[10px] text-slate-500 font-medium">SafeZone Active</span>
+                            </div>
+                        </div>
+
+                        <!-- Vector Grid Simulation -->
+                        <div class="relative flex-grow bg-slate-100 flex items-center justify-center overflow-hidden" id="map-area">
+                            <!-- Background stylized map structure -->
+                            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#4681b4_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                            
+                            <!-- Dummy Streets SVG Map Representation -->
+                            <svg class="absolute inset-0 w-full h-full stroke-slate-200 stroke-[5px]" fill="none">
+                                <line x1="0" y1="100" x2="600" y2="100" />
+                                <line x1="120" y1="0" x2="120" y2="600" />
+                                <line x1="0" y1="400" x2="600" y2="400" />
+                                <line x1="420" y1="0" x2="420" y2="600" />
+                                <line x1="0" y1="250" x2="600" y2="280" stroke-width="8" stroke="#cbd5e1" />
+                            </svg>
+
+                            <!-- Dynamic Map Node Markers -->
+                            <div id="map-markers-container" class="absolute inset-0">
+                                <!-- Generated Dynamic Map Pin Coordinates matching actual properties -->
+                            </div>
+
+                            <!-- Floating Map Control Widget -->
+                            <div class="absolute bottom-4 left-4 bg-white/95 backdrop-blur shadow-md rounded-lg p-2.5 border border-slate-100 text-[11px] max-w-xs space-y-1">
+                                <div class="font-bold text-slate-700">Postal Area Scan</div>
+                                <div class="text-slate-500">Showing criminal database & police verify status overlay dynamically.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TENANT HUB ================= -->
+        <section id="section-tenant" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <!-- Tenant Portal Header -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-2xl border border-slate-100 shadow-sm gap-4 mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Welcome Back, Shivam Kumar</h1>
+                    <p class="text-sm text-slate-500">Manage rental requests, generate instant agreements, and pay bills securely.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openVerificationModal()" class="bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold px-4 py-2.5 rounded-xl hover:bg-indigo-100 transition-all flex items-center gap-1.5">
+                        <i class="bi bi-file-earmark-lock-fill"></i> System Govt Check Verified
+                    </button>
+                    <button onclick="exportTransactionReport()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
+                        <i class="bi bi-download"></i> Export Statements
+                    </button>
+                </div>
+            </div>
+
+            <!-- Triple Track Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Verified Status Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="bi bi-shield-lock-fill text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Identity Status</div>
+                        <div class="text-base font-bold text-slate-800">100% Aadhaar Clear</div>
+                        <div class="text-xs text-emerald-600 font-medium">Auto-Renew: Nov 2024</div>
+                    </div>
+                </div>
+
+                <!-- Payments Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                        <i class="bi bi-coin text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Active Month Escrow</div>
+                        <div class="text-base font-bold text-slate-800">₹32,500 Locked</div>
+                        <div class="text-xs text-slate-500">Rent auto-debiting on 1st</div>
+                    </div>
+                </div>
+
+                <!-- Active Bookings Tracker -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+                    <div class="p-3 bg-brand-50 text-brand-600 rounded-xl">
+                        <i class="bi bi-journal-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Lease Health</div>
+                        <div class="text-base font-bold text-slate-800">Active Live Contract</div>
+                        <div class="text-xs text-brand-500 font-medium">Valid until Dec 2025</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Layout for Tenant Panel Functionality -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Applications & Bookings Panel -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-1.5">
+                            <i class="bi bi-file-earmark-richtext text-brand-500"></i> Track Bookings & Applications
+                        </h2>
+                        
+                        <div class="divide-y divide-slate-100">
+                            <!-- Booking 1 -->
+                            <div class="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=120&h=120&q=80" alt="Residency" class="w-16 h-16 rounded-xl object-cover">
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-sm">Ultra Luxury 2 BHK Flat</h4>
+                                        <p class="text-xs text-slate-500">DLF Phase 3, Gurgaon (122002)</p>
+                                        <div class="flex items-center gap-2 mt-1">
+                                            <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-semibold">Security Locked: ₹45,000</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-left sm:text-right">
+                                    <span class="inline-block text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full mb-2">Approved by Landlord</span>
+                                    <p class="text-xs text-slate-400">Digital Agreement Active</p>
+                                    <div class="flex gap-2 mt-1">
+                                        <button onclick="viewAgreementModal()" class="text-brand-500 hover:underline text-xs font-semibold">View Contract</button>
+                                        <span class="text-slate-300">|</span>
+                                        <button onclick="triggerPayment('₹24,000')" class="text-emerald-600 hover:underline text-xs font-semibold">Pay Escrow Rent</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Automated Smart Payments Log -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="bi bi-credit-card-2-back text-brand-500"></i> Automated Escrow & Transactions
+                            </h2>
+                            <span class="text-xs text-slate-400">Secure Direct Bank Transfer</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-[11px] text-slate-400 uppercase font-semibold">
+                                        <th class="pb-2">Txn ID</th>
+                                        <th class="pb-2">Date</th>
+                                        <th class="pb-2">Property Description</th>
+                                        <th class="pb-2">Recipient Log</th>
+                                        <th class="pb-2 text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50 text-xs text-slate-600" id="tenant-txn-rows">
+                                    <tr>
+                                        <td class="py-3 font-mono font-medium text-slate-500">TXN-49019280</td>
+                                        <td class="py-3">Oct 05, 2023</td>
+                                        <td class="py-3 font-semibold text-slate-800">Cozy Studio HSR Layout</td>
+                                        <td class="py-3">Anil Sharma (Verified)</td>
+                                        <td class="py-3 text-right font-bold text-emerald-600">₹14,500.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-3 font-mono font-medium text-slate-500">TXN-49019279</td>
+                                        <td class="py-3">Sep 05, 2023</td>
+                                        <td class="py-3 font-semibold text-slate-800">Cozy Studio HSR Layout</td>
+                                        <td class="py-3">Anil Sharma (Verified)</td>
+                                        <td class="py-3 text-right font-bold text-emerald-600">₹14,500.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side Widget Column (Tenant Specs) -->
+                <div class="space-y-6">
+                    <!-- Document Verification Board -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-1.5"><i class="bi bi-shield-check text-emerald-500"></i> Verified Gov-DB Sync</h3>
+                        <p class="text-xs text-slate-500 mb-4">To safeguard other platform users, identity credentials undergo background validation checks automatically.</p>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                                <span class="text-xs font-semibold text-slate-600">Aadhaar (e-KYC verified)</span>
+                                <i class="bi bi-patch-check-fill text-emerald-500 text-sm"></i>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                                <span class="text-xs font-semibold text-slate-600">PAN Verification</span>
+                                <i class="bi bi-patch-check-fill text-emerald-500 text-sm"></i>
+                            </div>
+                            <div class="flex justify-between items-center bg-slate-400/5 p-2.5 rounded-lg border border-slate-200/50">
+                                <span class="text-xs font-semibold text-slate-400">Criminal Clearance Certificate</span>
+                                <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-bold">In-Progress</span>
+                            </div>
+                        </div>
+
+                        <button onclick="openVerificationModal()" class="w-full mt-4 bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold py-2.5 rounded-xl transition-all">
+                            Submit Additional Docs
+                        </button>
+                    </div>
+
+                    <!-- Reminders Widget -->
+                    <div class="bg-gradient-to-r from-brand-700 to-brand-900 p-6 rounded-2xl text-white shadow-lg space-y-4 relative overflow-hidden">
+                        <div class="absolute -right-12 -bottom-12 h-32 w-32 bg-white/5 rounded-full"></div>
+                        <h3 class="font-bold text-base flex items-center gap-1.5"><i class="bi bi-clock-history"></i> Task Reminders</h3>
+                        <ul class="text-xs space-y-2.5 opacity-90">
+                            <li class="flex items-center gap-2"><i class="bi bi-chevron-right text-brand-200"></i> Auto-sign the Landlord-approved Digital Lease agreement</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-chevron-right text-brand-200"></i> Upload physical move-in video report checklist</li>
+                            <li class="flex items-center gap-2"><i class="bi bi-chevron-right text-brand-200"></i> Make Rent security escrow payment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= LANDLORD HUB ================= -->
+        <section id="section-landlord" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <!-- Landlord Header -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-6 rounded-2xl border border-slate-100 shadow-sm gap-4 mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Landlord Control Board & Listings</h1>
+                    <p class="text-sm text-slate-500">Instantly launch listings, check live background evaluations, and capture automated rent escrows.</p>
+                </div>
+                <div>
+                    <button onclick="openAddPropertyModal()" class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-md shadow-brand-500/20">
+                        <i class="bi bi-plus-lg"></i> Create Brand New Listing
+                    </button>
+                </div>
+            </div>
+
+            <!-- Double Column Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Portfolio Listings Management -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-bold text-slate-800">Active Listed Portfolios</h2>
+                            <span class="text-xs text-slate-400">Auto updated real-time</span>
+                        </div>
+
+                        <!-- Active Rental Listings list generated on JS from initial state -->
+                        <div id="landlord-properties-list" class="space-y-4">
+                            <!-- Real-time dynamically injected listings -->
+                        </div>
+                    </div>
+
+                    <!-- Security Application Review Requests -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-1.5">
+                            <i class="bi bi-patch-exclamation text-brand-500"></i> Verification Check: Tenant Pool Requests
+                        </h2>
+
+                        <div class="space-y-4">
+                            <div class="p-4 bg-slate-50/50 rounded-xl border border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-bold text-slate-800 text-sm">Gaurav Saxena (BHK 2 Applicant)</h4>
+                                        <span class="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded-md">Background Verified</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">Offered rent cycle: ₹26,500/mo | Tenure commitment: 12 Months</p>
+                                    <p class="text-[10px] text-indigo-600 font-medium mt-1"><i class="bi bi-clock-history"></i> Verification Match Code: UIDAI-Aadhaar-770A</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all" onclick="approveTenant('Gaurav Saxena')">Approve & Draft Contract</button>
+                                    <button class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all">Decline</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side Info Widgets -->
+                <div class="space-y-6">
+                    <!-- Landlord Global Dashboard Numbers -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <h3 class="font-bold text-slate-800 mb-4">Finance Monitor Console</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-slate-500">Total Portfolio Valuation</span>
+                                <span class="text-sm font-semibold text-slate-800">INR 1.25 Crore</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-slate-500">Gross Month Yield</span>
+                                <span class="text-sm font-bold text-emerald-600">₹85,000 / mo</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-slate-500">Tenant Occupancy Rate</span>
+                                <span class="text-sm font-semibold text-slate-800">100% Fully Occupied</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Landlord Safeguard Tip Box -->
+                    <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                        <div class="absolute -top-12 -left-12 h-32 w-32 bg-indigo-500/10 rounded-full"></div>
+                        <h4 class="font-bold text-sm mb-2 flex items-center gap-1.5">
+                            <i class="bi bi-shield-shaded text-orange-400"></i> Platform Liability Insurance
+                        </h4>
+                        <p class="text-[11px] text-slate-300 leading-relaxed mb-4">
+                            SafeRent guarantees comprehensive verification safety protocol mapping. We back our auto-checks with a zero-fraud transaction insurance package.
+                        </p>
+                        <a href="#faq" onclick="switchTab('security')" class="text-xs text-orange-300 font-semibold hover:underline">Learn about Landlord Escrow Safeguards &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SAFETY & FAQ ================= -->
+        <section id="section-security" class="hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl text-gradient">Trust, Verification & Safety Policy</h1>
+                <p class="mt-3 text-sm text-slate-500 max-w-xl mx-auto">Connecting properties securely. SafeRent automated background services protect every single deal block against fraudulent identities and payment failures.</p>
+            </div>
+
+            <!-- Risk Prevention Checklist -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm mb-8">
+                <h2 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="bi bi-shield-fill-check text-brand-500"></i> Security Guidelines for All Users</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed text-slate-600">
+                    <div class="space-y-2 p-3 bg-slate-50 rounded-xl">
+                        <span class="font-bold text-slate-800">For Landlords</span>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Ensure identity profile has 100% verified status check prior to finalizing lease layouts.</li>
+                            <li>Configure exact terms & conditions details accurately into custom template contracts before submitting to tenants.</li>
+                        </ul>
+                    </div>
+                    <div class="space-y-2 p-3 bg-slate-50 rounded-xl">
+                        <span class="font-bold text-slate-800">For Tenants</span>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Verify proper digital verification badges of the landowner listings.</li>
+                            <li>Submit only authentic national identity IDs (Aadhaar or verified PAN Card scans).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Interactive FAQs Section -->
+            <div class="space-y-4">
+                <h3 class="font-bold text-lg text-slate-800">Frequently Asked Questions</h3>
+                
+                <div class="border border-slate-100 bg-white rounded-xl overflow-hidden shadow-sm">
+                    <button class="w-full text-left p-4 font-semibold text-sm text-slate-800 flex justify-between items-center transition-all bg-slate-50/50 hover:bg-slate-50" onclick="toggleFaq(this)">
+                        <span>How does the Government ID Verification process function?</span>
+                        <i class="bi bi-chevron-down text-xs"></i>
+                    </button>
+                    <div class="p-4 text-xs text-slate-600 border-t border-slate-100 hidden leading-relaxed">
+                        When users submit an ID scan (Aadhaar, Voter Card, or PAN), our software integrates using API calls directly to central verification gateways. Upon confirmation of data parity, verification status registers automatically.
+                    </div>
+                </div>
+
+                <div class="border border-slate-100 bg-white rounded-xl overflow-hidden shadow-sm">
+                    <button class="w-full text-left p-4 font-semibold text-sm text-slate-800 flex justify-between items-center transition-all bg-slate-50/50 hover:bg-slate-50" onclick="toggleFaq(this)">
+                        <span>Are payments and deposits held inside secure pools (Escrow)?</span>
+                        <i class="bi bi-chevron-down text-xs"></i>
+                    </button>
+                    <div class="p-4 text-xs text-slate-600 border-t border-slate-100 hidden leading-relaxed">
+                        Yes! Security deposits are retained dynamically by banking structures inside our safe secure escrow interface. This money only transfers when physical keys hand-over coordinates trigger dynamically on the map page.
+                    </div>
+                </div>
+
+                <div class="border border-slate-100 bg-white rounded-xl overflow-hidden shadow-sm">
+                    <button class="w-full text-left p-4 font-semibold text-sm text-slate-800 flex justify-between items-center transition-all bg-slate-50/50 hover:bg-slate-50" onclick="toggleFaq(this)">
+                        <span>How can I register my properties with custom booking conditions?</span>
+                        <i class="bi bi-chevron-down text-xs"></i>
+                    </button>
+                    <div class="p-4 text-xs text-slate-600 border-t border-slate-100 hidden leading-relaxed">
+                        Using the Landlord hub tab, simple template parameters let you define security details, room criteria configurations, local zip code boundaries, and minimum duration. The custom requirements formulate automatically into smart system rental codes.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FLOATING CHAT WIDGET ================= -->
+    <div class="fixed bottom-20 md:bottom-6 right-6 z-40">
+        <!-- Floating Button -->
+        <button onclick="toggleChat()" class="h-14 w-14 bg-brand-500 hover:bg-brand-600 text-white rounded-full flex items-center justify-center shadow-lg shadow-brand-500/40 relative transition-all group scale-100 active:scale-95">
+            <i class="bi bi-chat-text-fill text-2xl group-hover:rotate-12 transition-transform"></i>
+            <span class="absolute top-0 right-0 h-3 w-3 bg-emerald-500 rounded-full border-2 border-white"></span>
+        </button>
+
+        <!-- Main Live Chat Window -->
+        <div id="live-chat-panel" class="hidden absolute bottom-16 right-0 w-80 md:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col z-50 h-[480px]">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-brand-700 to-brand-900 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <span class="h-2 w-2 rounded-full bg-emerald-400 absolute bottom-0 right-0 border-2 border-slate-900"></span>
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=48&h=48&q=80" alt="Support Agent" class="h-10 w-10 rounded-full object-cover">
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">Maya (SafeRent HelpDesk)</div>
+                        <div class="text-[10px] text-slate-300">Live &bull; Automated Verification Guide</div>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-white/80 hover:text-white transition-all"><i class="bi bi-xl-circle text-lg"></i></button>
+            </div>
+
+            <!-- Messages Area -->
+            <div class="flex-grow p-4 overflow-y-auto space-y-3 bg-slate-50" id="chat-messages-container">
+                <!-- Message 1 -->
+                <div class="flex gap-2 items-start max-w-[85%]">
+                    <div class="bg-white p-3 rounded-2xl text-xs shadow-sm border border-slate-100 text-slate-700">
+                        Hello! I am Maya, your verification concierge. Are you seeking assistance uploading identity items, or would you like to request background authentication matching status?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predefined AI Quick Prompts -->
+            <div class="bg-white border-t border-slate-100 p-2 flex gap-1.5 overflow-x-auto whitespace-nowrap">
+                <button onclick="sendChatMessage('Verify Aadhaar instantly')" class="text-[10px] bg-indigo-50 border border-indigo-100 hover:bg-brand-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-full shrink-0">
+                    Aadhaar verify help
+                </button>
+                <button onclick="sendChatMessage('Escrow payment mechanism')" class="text-[10px] bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-full shrink-0">
+                    How is deposit held?
+                </button>
+                <button onclick="sendChatMessage('Landlord safe steps')" class="text-[10px] bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-full shrink-0">
+                    Safety protocols
+                </button>
+            </div>
+
+            <!-- Input Area -->
+            <form onsubmit="handleSendSubmit(event)" class="bg-white border-t border-slate-100 p-3 flex gap-2">
+                <input type="text" id="chat-input-text" placeholder="Type a message or policy query..." class="flex-grow border border-slate-200 focus:border-brand-500 rounded-xl px-3 py-2 text-xs outline-none">
+                <button type="submit" class="bg-brand-500 text-white rounded-xl px-3 flex items-center justify-center hover:bg-brand-600 transition-all">
+                    <i class="bi bi-send-fill text-sm"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= AUTH & GOVT ID VERIFICATION SYSTEM MODAL ================= -->
+    <div id="modal-verification" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><i class="bi bi-shield-check text-lg"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Government Identification e-KYC</h3>
+                        <p class="text-[10px] text-slate-500">Secure Direct Federal Database Integration</p>
+                    </div>
+                </div>
+                <button onclick="closeVerificationModal()" class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <!-- Content Panel / Stepper Layout -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- Step Status Track Bar -->
+                <div class="flex justify-between items-center text-[10px] uppercase font-bold text-slate-400 border-b border-slate-50 pb-3">
+                    <span class="text-brand-500" id="step-lbl-1"><i class="bi bi-check-circle-fill"></i> Upload Documents</span>
+                    <span id="step-lbl-2"><i class="bi bi-circle"></i> Verification Engine Run</span>
+                    <span id="step-lbl-3"><i class="bi bi-circle"></i> Status Verified</span>
+                </div>
+
+                <!-- FORM SECTION STEP 1 -->
+                <div id="verif-step-1" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Primary Documentation Type *</label>
+                        <select id="verif-doc-type" class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                            <option value="Aadhaar">Aadhaar (UIDAI Verified Instant Match)</option>
+                            <option value="PAN">PAN (NSDL Portal Track)</option>
+                            <option value="Voter ID">Voter-Card ID System Match</option>
+                            <option value="DigiLocker">Instant Authorization via DigiLocker ID API</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Document ID Code / Number *</label>
+                        <input type="text" id="verif-number" placeholder="Enter Registration / UIDAI value..." class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Verify Mobile Phone Number & Email Sync</label>
+                        <p class="text-[10px] text-slate-400 mb-2">We send cross-reference OTP identifiers to verify genuine database sync.</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="verif-phone" placeholder="Phone Number" class="border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                            <input type="email" id="verif-email" placeholder="Valid Email ID" class="border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <!-- Direct Drag and Drop File Simulation -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Submit Clear Document Scan *</label>
+                        <div class="border-2 border-dashed border-slate-200 hover:border-brand-500 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50 relative">
+                            <input type="file" id="verif-file" onchange="handleFileSelected(this)" class="opacity-0 absolute inset-0 cursor-pointer">
+                            <i class="bi bi-cloud-arrow-up-fill text-2xl text-slate-400 mb-2 block"></i>
+                            <span class="text-xs font-semibold text-slate-700 block" id="file-lbl">Drag image PDF scanner or click upload</span>
+                            <span class="text-[9px] text-slate-400 mt-1 block">Maximum size limit 15MB. Encrypted end-to-end.</span>
+                        </div>
+                    </div>
+
+                    <button onclick="startAutoGovCheck()" class="w-full bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold py-3 rounded-xl transition-all shadow-md shadow-brand-500/20">
+                        Launch Live DB Verification &rarr;
+                    </button>
+                </div>
+
+                <!-- LOADING & ENGINE CHECK SIMULATION STEP 2 -->
+                <div id="verif-step-2" class="hidden py-8 text-center space-y-6">
+                    <!-- Loading Spinner -->
+                    <div class="relative w-20 h-20 mx-auto">
+                        <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-brand-500 border-t-transparent animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-slate-400 text-lg">
+                            <i class="bi bi-database-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="max-w-xs mx-auto">
+                        <h4 class="font-bold text-slate-800 text-sm">Processing Government DB Check...</h4>
+                        <p class="text-xs text-slate-500 mt-1" id="loading-status-text">Synchronizing parameters with central servers & confirming no criminal records matches exist...</p>
+                    </div>
+
+                    <div class="text-[10px] text-slate-400 space-y-1 bg-slate-50 p-3 rounded-xl max-w-sm mx-auto">
+                        <div class="flex justify-between"><span>UIDAI Check:</span><span class="font-semibold text-emerald-600" id="status-uidai">In-Progress</span></div>
+                        <div class="flex justify-between"><span>Criminal Log Lookup History:</span><span class="font-semibold text-emerald-600" id="status-police">Scanning</span></div>
+                    </div>
+                </div>
+
+                <!-- ALL DONE CLEAR STATUS SUCCESS STATUS VIEW STEP 3 -->
+                <div id="verif-step-3" class="hidden py-6 text-center space-y-5">
+                    <div class="w-16 h-16 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-emerald-100">
+                        <i class="bi bi-patch-check-fill animate-bounce"></i>
+                    </div>
+
+                    <div class="max-w-xs mx-auto">
+                        <h4 class="font-bold text-slate-800 text-sm">Automated Verification Confirmed!</h4>
+                        <p class="text-xs text-slate-500 mt-1">Cross-check database record confirms: Identity 100% matched, criminal records 0 clear database index.</p>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl max-w-sm mx-auto text-left space-y-2 border border-slate-100">
+                        <div class="flex justify-between text-[11px]"><span class="text-slate-500">Government Record Sync ID:</span><span class="font-mono font-bold text-slate-700">SR-UIDAI-MATCH-97818A</span></div>
+                        <div class="flex justify-between text-[11px]"><span class="text-slate-500">Aadhaar Validity Passport:</span><span class="font-bold text-emerald-600">Active</span></div>
+                    </div>
+
+                    <button onclick="closeVerificationModal()" class="w-full bg-slate-950 hover:bg-slate-900 text-white text-xs font-semibold py-3 rounded-xl transition-all">
+                        Excellent, Return to Portal &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ADD PROPERTY MODAL ================= -->
+    <div id="modal-add-property" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-brand-50 text-brand-600 rounded-lg"><i class="bi bi-building"></i></div>
+                    <span class="font-bold text-slate-800 text-base">Launch New Secured Property listing</span>
+                </div>
+                <button onclick="closeAddPropertyModal()" class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <!-- Form Content -->
+            <form onsubmit="handleNewPropertySubmit(event)" class="p-6 overflow-y-auto space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Property Headline *</label>
+                    <input type="text" id="prop-title" required placeholder="e.g., Ultra Modern Fully Furnished Studio BHK" class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Configuration *</label>
+                        <select id="prop-rooms" required class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                            <option value="1 BHK">1 BHK</option>
+                            <option value="2 BHK" selected>2 BHK</option>
+                            <option value="3 BHK">3 BHK</option>
+                            <option value="4 BHK">4 BHK+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Postal Code *</label>
+                        <input type="number" id="prop-postcode" required placeholder="e.g., 560034" class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Monthly Rent (INR) *</label>
+                        <input type="number" id="prop-rent" required placeholder="Rent amt in ₹" class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Security Escrow Deposit (INR)</label>
+                        <input type="number" id="prop-escrow" required placeholder="Deposit amt in ₹" class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5 flex justify-between">
+                        <span>Background Requirements & Conditions</span>
+                        <span class="text-[10px] text-brand-500">Auto Verification Filter</span>
+                    </label>
+                    <textarea id="prop-terms" rows="2" placeholder="e.g., Working IT Professionals only, No criminal logs matching, Aadhaar KYC mandatory." class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl p-3 text-xs"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Add Cover Image Link (Unsplash compatible URL)</label>
+                    <input type="text" id="prop-img" placeholder="Leave empty for generic beautiful matching flat image..." class="w-full border border-slate-200 outline-none focus:border-brand-500 rounded-xl px-3 py-2 text-xs">
+                </div>
+
+                <button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold py-3 rounded-xl transition-all shadow-md shadow-brand-500/20">
+                    Submit Property to Verified Marketplace Pool
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= RENTAL AGREEMENT DOCUMENT VIEW POPUP ================= -->
+    <div id="modal-digital-agreement" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                <span class="font-bold text-slate-800 text-base flex items-center gap-1.5">
+                    <i class="bi bi-file-earmark-pdf text-rose-500"></i> Smart Digital Rental Contract Agreement
+                </span>
+                <button onclick="closeAgreementModal()" class="text-slate-400 hover:text-slate-600"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <!-- Agreement Body Details -->
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div class="border border-slate-200 bg-slate-50 rounded-2xl p-4 font-serif text-[11px] leading-relaxed text-slate-700 h-80 overflow-y-auto space-y-3">
+                    <p class="text-center font-bold uppercase text-slate-900 underline text-xs">Residential Tenancy & Escrow Agreement Contract</p>
+                    <p>This legally legally binding agreement is simulated and generated electronically on SafeRent platform interfaces.</p>
+                    <p><strong>BETWEEN:</strong> Landlord: Anil Sharma (Represented digitally, Verified Identity PAN check code: PAN-3901A) hereinafter known as the 'Lessor'</p>
+                    <p><strong>AND:</strong> Tenant: Shivam Kumar (System Registered e-KYC verified Aadhaar profile: AD-8812B) hereinafter known as the 'Lessee'</p>
+                    <p><strong>SUBJECT PROPERTY:</strong> High Rise luxury 2 BHK Residency Flat, Sector 56, Gurgaon Node, Hry State (PIN Match: 122002)</p>
+                    <p><strong>RESERVATION TERMS:</strong> The monthly rent amount is structured on ₹24,000 Payable through platform integrated instant escrows by 1st of every calendar month cycle. SafeRent ensures automated checks during transfer processes.</p>
+                    <p>By checking the acceptance verification box below, the Parties endorse system verification algorithms ensuring authenticity without requiring physical registration.</p>
+                </div>
+
+                <!-- Digital Sign Area -->
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="agreement-opt-sign" class="rounded border-slate-300 text-brand-500 focus:ring-brand-500">
+                        <label for="agreement-opt-sign" class="text-xs font-semibold text-slate-600">I digitally sign & declare valid UIDAI biometric match authentication checks.</label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="signAgreementDigital()" class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold py-2.5 rounded-xl transition-all">Sign Automatically</button>
+                    <button onclick="closeAgreementModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition-all">Close Draft Window</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-slate-900 text-white py-10 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="space-y-3">
+                <div class="flex items-center gap-2 text-white">
+                    <i class="bi bi-house-door-fill text-xl text-brand-400"></i>
+                    <span class="text-lg font-bold">SafeRent</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Connecting legitimate property listings automatically. Trust-driven criminal records mapping ensures safe transactions.
+                </p>
+            </div>
+            <div>
+                <h4 class="font-bold text-sm text-slate-200 mb-3">Verified Operations</h4>
+                <ul class="text-xs text-slate-400 space-y-2">
+                    <li>Instant e-KYC Background Sweep</li>
+                    <li>DigiLocker Certified Sync</li>
+                    <li>Arbitrated Rent Escrows</li>
+                    <li>Real-time Zip Grid Markers</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-sm text-slate-200 mb-3">Safe Zones</h4>
+                <ul class="text-xs text-slate-400 space-y-2">
+                    <li>Secured Escrow Protocols</li>
+                    <li>Safety Verification Accords</li>
+                    <li>Legal Court Resolution Guides</li>
+                    <li>Help Desk Assistance Map</li>
+                </ul>
+            </div>
+            <div class="space-y-3">
+                <h4 class="font-bold text-sm text-slate-200 mb-3">Live Emergency Desk</h4>
+                <p class="text-xs text-slate-400">System checked monitoring desk active 24/7/365.</p>
+                <div class="flex gap-2">
+                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded text-[10px] font-bold">No-Crime Verified Zone</span>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-800 mt-8 pt-6 text-center text-xs text-slate-500 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>&copy; 2024 SafeRent ecosystem Ltd. Auto checks backed by registered legal underwriters. All Rights Reserved.</p>
+            <div class="flex gap-4">
+                <span class="hover:underline cursor-pointer">Security Protocol Policy</span>
+                <span class="hover:underline cursor-pointer">Terms & Conditions Accord</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIC INTEGRATED SYSTEM SCRIPT -->
+    <script>
+        // MOCK INITIAL PROPERTIES STATE (Can be added on Landlord side dynamically)
+        let INITIAL_PROPERTIES = [
+            {
+                id: 1,
+                title: "Luxurious Studio in HSR Layout",
+                rooms: "1 BHK",
+                rent: 14500,
+                escrow: 30000,
+                author: "Anil Sharma",
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&h=400&q=80",
+                postcode: "560102",
+                coords: { x: 25, y: 35 },
+                score: 9.8,
+                reviews: [
+                    { name: "Varun Yadav", text: "Brilliant check in, clean verification, nice landlord.", rate: 5 },
+                    { name: "Aditi Rai", text: "100% verified status, loved staying here last year.", rate: 5 }
+                ],
+                verified: true,
+                terms: "Aadhaar e-KYC necessary. 1 month advance payment required."
+            },
+            {
+                id: 2,
+                title: "Fully Furnished 2 BHK Premium Flat",
+                rooms: "2 BHK",
+                rent: 24000,
+                escrow: 45000,
+                author: "Rakesh Juneja",
+                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=600&h=400&q=80",
+                postcode: "122002",
+                coords: { x: 72, y: 18 },
+                score: 9.4,
+                reviews: [
+                    { name: "Rahul S.", text: "Perfect high speed wifi. Smooth payment log.", rate: 4 }
+                ],
+                verified: true,
+                terms: "Police Verification sync necessary. Professional IT occupants preferred."
+            },
+            {
+                id: 3,
+                title: "Modern Minimalist 3 BHK Penthouse",
+                rooms: "3 BHK",
+                rent: 55000,
+                escrow: 110000,
+                author: "Sunita Kapoor",
+                image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&h=400&q=80",
+                postcode: "110016",
+                coords: { x: 55, y: 75 },
+                score: 9.9,
+                reviews: [],
+                verified: true,
+                terms: "Corporate lease preference. Criminal clean check records mandatory."
+            },
+            {
+                id: 4,
+                title: "Cozy Budget Friendly 1 BHK Flat",
+                rooms: "1 BHK",
+                rent: 9500,
+                escrow: 20000,
+                author: "Preeti Desai",
+                image: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=600&h=400&q=80",
+                postcode: "400053",
+                coords: { x: 15, y: 80 },
+                score: 8.9,
+                reviews: [
+                    { name: "Sameer V.", text: "Economical and completely secure platform deployment.", rate: 4 }
+                ],
+                verified: false,
+                terms: "E-registration verified status signature needed."
+            }
+        ];
+
+        // System notification state pool
+        let PLATFORM_NOTIFICATIONS = [
+            { id: 1, text: "Government check completed. e-KYC Aadhaar authenticated smoothly.", time: "2 mins ago" },
+            { id: 2, text: "Landlord Gaurav Saxena approved your digital agreement contract.", time: "1 hour ago" },
+            { id: 3, text: "Security Escrow Payment of ₹14,500 safely processed.", time: "1 day ago" }
+        ];
+
+        // Active State trackers
+        let selectedPropertyId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initNotificationList();
+            renderListings(INITIAL_PROPERTIES);
+            renderMapMarkers(INITIAL_PROPERTIES);
+            renderLandlordProperties();
+        });
+
+        // ---------------- TAB NAVIGATION LOGIC ----------------
+        function switchTab(tabId) {
+            // Section elements
+            const sections = ['explore', 'tenant', 'landlord', 'security'];
+            sections.forEach(s => {
+                const sect = document.getElementById(`section-${s}`);
+                if (sect) sect.classList.add('hidden');
+
+                // Navbar highlight states (Desktop)
+                const navBtn = document.getElementById(`nav-${s}`);
+                if (navBtn) {
+                    navBtn.className = "px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-brand-600 hover:bg-slate-50";
+                }
+
+                // Navbar highlight states (Mobile bottom bar)
+                const mobBtn = document.getElementById(`mobile-nav-${s}`);
+                if (mobBtn) {
+                    mobBtn.className = "flex flex-col items-center gap-0.5 text-xs font-semibold text-slate-400 transition-all";
+                }
+            });
+
+            // Make target active
+            const activeSect = document.getElementById(`section-${tabId}`);
+            if (activeSect) activeSect.classList.remove('hidden');
+
+            const activeNavBtn = document.getElementById(`nav-${tabId}`);
+            if (activeNavBtn) {
+                activeNavBtn.className = "px-4 py-2 rounded-lg text-sm font-medium transition-all text-brand-600 bg-brand-50";
+            }
+
+            const activeMobBtn = document.getElementById(`mobile-nav-${tabId}`);
+            if (activeMobBtn) {
+                activeMobBtn.className = "flex flex-col items-center gap-0.5 text-xs font-semibold text-brand-500 transition-all";
+            }
+
+            // Scroll helper
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---------------- RENDER MAP MARKERS ----------------
+        function renderMapMarkers(propertiesArray) {
+            const container = document.getElementById('map-markers-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            propertiesArray.forEach(p => {
+                // Pin marker
+                const pin = document.createElement('div');
+                pin.className = "absolute cursor-pointer transition-all hover:scale-125 z-10 select-none group";
+                pin.style.left = `${p.coords.x}%`;
+                pin.style.top = `${p.coords.y}%`;
+                
+                pin.innerHTML = `
+                    <div class="relative flex items-center justify-center">
+                        <div class="h-8 w-8 bg-brand-500 hover:bg-brand-600 text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                            <i class="bi bi-house-door text-xs"></i>
+                        </div>
+                        <div class="absolute -top-7 whitespace-nowrap bg-slate-900 text-white text-[9px] font-bold px-2 py-0.5 rounded shadow opacity-0 group-hover:opacity-100 transition-opacity">
+                            ₹${p.rent.toLocaleString()}/mo
+                        </div>
+                    </div>
+                `;
+
+                pin.onclick = () => {
+                    scrollToPropertyCard(p.id);
+                };
+
+                container.appendChild(pin);
+            });
+        }
+
+        function scrollToPropertyCard(id) {
+            const el = document.getElementById(`prop-card-${id}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('ring-2', 'ring-brand-500');
+                setTimeout(() => {
+                    el.classList.remove('ring-2', 'ring-brand-500');
+                }, 2000);
+            }
+        }
+
+        // ---------------- RENDER PROPERTIES GRID ----------------
+        function renderListings(propertiesArray) {
+            const grid = document.getElementById('listings-grid');
+            const countLabel = document.getElementById('results-count');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            countLabel.textContent = `${propertiesArray.length} Properties Found`;
+
+            if (propertiesArray.length === 0) {
+                grid.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-slate-100 text-center space-y-3">
+                        <i class="bi bi-search text-3xl text-slate-300 block"></i>
+                        <h4 class="font-bold text-slate-800 text-base">No Matching Properties</h4>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto">Please adjust rent budget rates or check alternate postcode parameters inside filter boxes.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            propertiesArray.forEach(p => {
+                const card = document.createElement('div');
+                card.id = `prop-card-${p.id}`;
+                card.className = "bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm transition-all hover:shadow-md flex flex-col md:flex-row";
+
+                let verifBadge = p.verified 
+                    ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1"><i class="bi bi-patch-check-fill"></i> ID Verified Owner</span>`
+                    : `<span class="bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1"><i class="bi bi-exclamation-triangle"></i> ID Check Pending</span>`;
+
+                card.innerHTML = `
+                    <div class="md:w-5/12 relative min-h-[160px] md:min-h-full">
+                        <img src="${p.image}" alt="${p.title}" class="absolute h-full w-full object-cover">
+                        <div class="absolute top-3 left-3 flex flex-col gap-1.5 matches">
+                            ${verifBadge}
+                        </div>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-bold text-slate-800 text-base leading-snug hover:text-brand-500 cursor-pointer" onclick="scrollToPropertyCard(${p.id})">${p.title}</h3>
+                                <div class="text-right">
+                                    <div class="text-lg font-extrabold text-brand-900">₹${p.rent.toLocaleString()}<span class="text-xs text-slate-400 font-normal">/mo</span></div>
+                                    <span class="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Sec Deposit: ₹${p.escrow.toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 flex items-center gap-1 mt-1">
+                                <i class="bi bi-geo-alt-fill text-rose-500"></i> Postal Area: ${p.postcode} &bull; ${p.rooms}
+                            </p>
+                            <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-[11px] text-slate-600 mt-3 leading-relaxed">
+                                <strong>Safety Requirements:</strong> ${p.terms}
+                            </div>
+                        </div>
+
+                        <!-- Review summary / Submit actions -->
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-t border-slate-100 pt-3 gap-3">
+                            <div class="flex items-center gap-2">
+                                <div class="bg-teal-50 text-teal-800 text-[11px] font-bold py-1 px-2 rounded flex items-center gap-1">
+                                    <i class="bi bi-star-fill text-[9px] text-amber-500"></i> ${p.score} Rating
+                                </div>
+                                <span class="text-xs text-slate-400">(${p.reviews.length} Trust Checks)</span>
+                            </div>
+                            <div class="flex gap-2 w-full sm:w-auto">
+                                <button onclick="openChatWithLandlord('${p.author}', '${p.title}')" class="flex-grow sm:flex-none bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition-all flex items-center justify-center gap-1">
+                                    <i class="bi bi-chat-text"></i> Message
+                                </button>
+                                <button onclick="applyToRentProperty(${p.id})" class="flex-grow sm:flex-none bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all shadow-sm flex items-center justify-center gap-1">
+                                    Apply Direct
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // ---------------- RENDER LANDLORD PROPERTIES ----------------
+        function renderLandlordProperties() {
+            const listContainer = document.getElementById('landlord-properties-list');
+            if (!listContainer) return;
+
+            listContainer.innerHTML = '';
+            
+            INITIAL_PROPERTIES.forEach(p => {
+                const row = document.createElement('div');
+                row.className = "p-4 border border-slate-100 bg-slate-50 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4";
+                
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <img src="${p.image}" alt="" class="w-16 h-12 object-cover rounded-lg">
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">${p.title}</h4>
+                            <p class="text-xs text-slate-500">${p.rooms} &bull; Postal Code: ${p.postcode} &bull; ₹${p.rent.toLocaleString()}/mo</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded">No Infraction Records</span>
+                        <button onclick="deleteListing(${p.id})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold transition-all"><i class="bi bi-trash"></i> Take Down</button>
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            });
+        }
+
+        // Delete property listing helper
+        function deleteListing(id) {
+            INITIAL_PROPERTIES = INITIAL_PROPERTIES.filter(p => p.id !== id);
+            renderListings(INITIAL_PROPERTIES);
+            renderMapMarkers(INITIAL_PROPERTIES);
+            renderLandlordProperties();
+            addAppNotification("Property portfolio listing deleted successfully.");
+        }
+
+        // Apply filters handler
+        function applyFilters() {
+            const query = document.getElementById('filter-search').value.toLowerCase();
+            const budgetMax = document.getElementById('filter-budget').value;
+            const roomsLayout = document.getElementById('filter-rooms').value;
+
+            let filtered = INITIAL_PROPERTIES.filter(p => {
+                const matchesSearch = p.title.toLowerCase().includes(query) || p.postcode.includes(query) || p.author.toLowerCase().includes(query);
+                
+                let matchesBudget = true;
+                if (budgetMax) {
+                    if (budgetMax === "999999") {
+                        matchesBudget = p.rent >= 50000;
+                    } else if (budgetMax === "15000") {
+                        matchesBudget = p.rent < 15000;
+                    } else if (budgetMax === "30000") {
+                        matchesBudget = p.rent >= 15000 && p.rent < 30000;
+                    } else if (budgetMax === "50000") {
+                        matchesBudget = p.rent >= 30000 && p.rent < 50000;
+                    }
+                }
+
+                const matchesRooms = roomsLayout ? p.rooms === roomsLayout : true;
+
+                return matchesSearch && matchesBudget && matchesRooms;
+            });
+
+            renderListings(filtered);
+            renderMapMarkers(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-budget').value = '';
+            document.getElementById('filter-rooms').value = '';
+            applyFilters();
+        }
+
+        // ---------------- AUTH/VERIF SYSTEM CODES ----------------
+        function openVerificationModal() {
+            document.getElementById('modal-verification').classList.remove('hidden');
+            // Reset modal internal steps
+            showVerifStep(1);
+        }
+
+        function closeVerificationModal() {
+            document.getElementById('modal-verification').classList.add('hidden');
+        }
+
+        function showVerifStep(step) {
+            document.getElementById('verif-step-1').classList.add('hidden');
+            document.getElementById('verif-step-2').classList.add('hidden');
+            document.getElementById('verif-step-3').classList.add('hidden');
+
+            document.getElementById(`verif-step-${step}`).classList.remove('hidden');
+
+            // Header state colors
+            const step1 = document.getElementById('step-lbl-1');
+            const step2 = document.getElementById('step-lbl-2');
+            const step3 = document.getElementById('step-lbl-3');
+
+            step1.className = step >= 1 ? "text-brand-500" : "text-slate-400";
+            step2.className = step >= 2 ? "text-brand-500" : "text-slate-400";
+            step3.className = step >= 3 ? "text-brand-500" : "text-slate-400";
+        }
+
+        function handleFileSelected(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById('file-lbl').textContent = `Loaded: ${input.files[0].name}`;
+                document.getElementById('file-lbl').classList.add('text-brand-600');
+            }
+        }
+
+        function startAutoGovCheck() {
+            const verifType = document.getElementById('verif-doc-type').value;
+            const verifNum = document.getElementById('verif-number').value.trim();
+            const verifPhone = document.getElementById('verif-phone').value.trim();
+            const verifEmail = document.getElementById('verif-email').value.trim();
+
+            if (!verifNum || !verifPhone || !verifEmail) {
+                alert("Please fill in document number, verified phone number and verification Email.");
+                return;
+            }
+
+            showVerifStep(2);
+
+            // Mock dynamic loading states
+            const statusText = document.getElementById('loading-status-text');
+            const statusUidai = document.getElementById('status-uidai');
+            const statusPolice = document.getElementById('status-police');
+
+            setTimeout(() => {
+                statusText.textContent = `Validating parameters against standard government e-KYC databases...`;
+                statusUidai.textContent = "UIDAI Handshake OK";
+                statusUidai.className = "font-semibold text-emerald-600";
+            }, 1200);
+
+            setTimeout(() => {
+                statusText.textContent = `Performing structural background evaluation & cross-checking court indexes...`;
+                statusPolice.textContent = "Verified Checked: 0 Records Found";
+                statusPolice.className = "font-semibold text-emerald-600";
+            }, 2500);
+
+            setTimeout(() => {
+                showVerifStep(3);
+                // Flag platform as confirmed
+                addAppNotification(`Your Identity Doc verified against ${verifType} Central Database successfully!`);
+                document.getElementById('btn-verify-now').classList.add('hidden');
+            }, 3800);
+        }
+
+        // ---------------- LIVE CHAT BOX MODULE ----------------
+        function toggleChat() {
+            const panel = document.getElementById('live-chat-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        function sendChatMessage(text) {
+            const input = document.getElementById('chat-input-text');
+            input.value = text;
+            handleSendSubmit(new Event('submit'));
+        }
+
+        function handleSendSubmit(e) {
+            if(e) e.preventDefault();
+            const input = document.getElementById('chat-input-text');
+            const query = input.value.trim();
+            if(!query) return;
+
+            // Render User bubble
+            renderChatBubble(query, true);
+            input.value = '';
+
+            // Run automated bot response matching logic
+            setTimeout(() => {
+                let response = "I have tracked your query message! We have safely transmitted your alert logs to our verified operators who will follow-up soon.";
+                const lower = query.toLowerCase();
+
+                if (lower.includes('aadhaar')) {
+                    response = "SafeRent connects directly using official biometric API. Verification normally completes inside 60 seconds without complex paperwork.";
+                } else if (lower.includes('escrow') || lower.includes('deposit')) {
+                    response = "All security deposits block inside modern digital escrow pools automatically. The absolute sum releases strictly after landlord check-in verification codes match.";
+                } else if (lower.includes('rent')) {
+                    response = "Rent is directly synchronized on automated smart contracts tracking timelines. You receive automated digital agreements downloads straight to your portal dashboard.";
+                }
+
+                renderChatBubble(response, false);
+            }, 800);
+        }
+
+        function renderChatBubble(msg, isUser) {
+            const container = document.getElementById('chat-messages-container');
+            const bubble = document.createElement('div');
+            
+            if (isUser) {
+                bubble.className = "flex gap-2 items-start max-w-[85%] ml-auto justify-end";
+                bubble.innerHTML = `
+                    <div class="bg-brand-500 text-white p-3 rounded-2xl text-xs shadow-sm">
+                        ${msg}
+                    </div>
+                `;
+            } else {
+                bubble.className = "flex gap-2 items-start max-w-[85%]";
+                bubble.innerHTML = `
+                    <div class="bg-white p-3 rounded-2xl text-xs shadow-sm border border-slate-100 text-slate-700">
+                        ${msg}
+                    </div>
+                `;
+            }
+
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function openChatWithLandlord(authorName, propertyTitle) {
+            toggleChat();
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = ''; // reset chat
+            renderChatBubble(`Hi there! I am interested in inquiring about listing: ${propertyTitle}. Let me know standard safety guidelines checks requirements.`, true);
+            setTimeout(() => {
+                renderChatBubble(`Standard response: Hello! I am the platform assistant bridging direct correspondence for ${authorName}. Let me quickly request authorization credentials status check before booking confirmation.`, false);
+            }, 800);
+        }
+
+        // ---------------- RENTAL APPLICATION PROTOCOL ----------------
+        function applyToRentProperty(id) {
+            const p = INITIAL_PROPERTIES.find(item => item.id === id);
+            if (!p) return;
+
+            alert(`Secured Rental request submitted to ${p.author} successfully under verified ID guidelines. Direct chat line opened.`);
+            addAppNotification(`Your direct lease application details sent dynamically to landlord ${p.author}.`);
+            switchTab('tenant');
+        }
+
+        // ---------------- ADD NEW PROPERTY LISTING FORMS ----------------
+        function openAddPropertyModal() {
+            document.getElementById('modal-add-property').classList.remove('hidden');
+        }
+
+        function closeAddPropertyModal() {
+            document.getElementById('modal-add-property').classList.add('hidden');
+        }
+
+        function handleNewPropertySubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('prop-title').value;
+            const rooms = document.getElementById('prop-rooms').value;
+            const postcode = document.getElementById('prop-postcode').value;
+            const rent = parseFloat(document.getElementById('prop-rent').value);
+            const escrow = parseFloat(document.getElementById('prop-escrow').value);
+            const terms = document.getElementById('prop-terms').value;
+            let img = document.getElementById('prop-img').value;
+
+            if(!img) {
+                img = "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=600&h=400&q=80";
+            }
+
+            const newPropObj = {
+                id: Date.now(),
+                title: title,
+                rooms: rooms,
+                rent: rent,
+                escrow: escrow,
+                author: "Shivam Kumar (You)",
+                image: img,
+                postcode: postcode,
+                coords: { x: Math.floor(Math.random() * 80) + 10, y: Math.floor(Math.random() * 80) + 10 },
+                score: 10.0,
+                reviews: [],
+                verified: true,
+                terms: terms ? terms : "Standard UIDAI government ID background checks."
+            };
+
+            // Prepend new listing
+            INITIAL_PROPERTIES.unshift(newPropObj);
+            
+            // Re-render Views
+            renderListings(INITIAL_PROPERTIES);
+            renderMapMarkers(INITIAL_PROPERTIES);
+            renderLandlordProperties();
+
+            // Clear inputs
+            e.target.reset();
+            closeAddPropertyModal();
+
+            // Notify
+            addAppNotification(`New verified property listing initialized inside district ${postcode} successfully.`);
+            alert("Property listing launched. It is active now inside matching searchable list views instantly.");
+        }
+
+        // ---------------- ESCROW PAYMENTS ENGINE ----------------
+        function triggerPayment(amt) {
+            const confirmState = confirm(`Authorize platform direct debit order of ${amt} securely held on SafeRent Escrow?`);
+            if (confirmState) {
+                // Generate Dynamic Transaction Row
+                const tbody = document.getElementById('tenant-txn-rows');
+                const row = document.createElement('tr');
+                const txnId = 'TXN-' + Math.floor(10000000 + Math.random() * 90000000);
+                const curDate = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+                
+                row.innerHTML = `
+                    <td class="py-3 font-mono font-medium text-slate-500">${txnId}</td>
+                    <td class="py-3">${curDate}</td>
+                    <td class="py-3 font-semibold text-slate-800">Ultra Luxury 3 BHK Escrow Match</td>
+                    <td class="py-3">Anil Sharma (Verified Escrow)</td>
+                    <td class="py-3 text-right font-bold text-emerald-600">${amt}</td>
+                `;
+
+                tbody.insertBefore(row, tbody.firstChild);
+
+                addAppNotification(`Transaction settlement of ${amt} successfully verified & cleared.`);
+                alert(`Perfect! Bank receipt generated seamlessly: Code ${txnId}`);
+            }
+        }
+
+        // CSV/JSON Export Statements Protocol
+        function exportTransactionReport() {
+            const rows = [
+                ["Txn ID", "Date", "Description", "Recipient", "Amount"],
+                ["TXN-49019280", "Oct 05, 2023", "Cozy Studio rent", "Anil Sharma", "₹14,500"],
+                ["TXN-49019279", "Sep 05, 2023", "Cozy Studio rent", "Anil Sharma", "₹14,500"]
+            ];
+            
+            let csvContent = "data:text/csv;charset=utf-8," 
+                + rows.map(e => e.join(",")).join("\n");
+                
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "SafeRent_Transaction_Statement.csv");
+            document.body.appendChild(link); // Required for FF
+            
+            link.click();
+            document.body.removeChild(link);
+            addAppNotification("Your transaction statements downloaded successfully.");
+        }
+
+        // ---------------- DIGITAL LEASE AGREEMENT VIEWS ----------------
+        function viewAgreementModal() {
+            document.getElementById('modal-digital-agreement').classList.remove('hidden');
+        }
+
+        function closeAgreementModal() {
+            document.getElementById('modal-digital-agreement').classList.add('hidden');
+        }
+
+        function signAgreementDigital() {
+            const check = document.getElementById('agreement-opt-sign');
+            if(!check.checked) {
+                alert("Please approve the digital sign & UIDAI verification checks check-box first.");
+                return;
+            }
+            alert("Digital Lease certified successfully. Platform certified keys generated and mapped inside backend registry.");
+            addAppNotification("Digital Lease certified: Contract status active.");
+            closeAgreementModal();
+        }
+
+        // ---------------- LANDLORD APPROVAL ----------------
+        function approveTenant(name) {
+            alert(`Approval sent to ${name}. Setting draft template structure rental agreement. Complete sign off via Tenant hub.`);
+            addAppNotification(`Approved Tenant candidate ${name} profile request. Agreement drafted.`);
+        }
+
+        // ---------------- NOTIFICATION DRAWER SIMULATION ----------------
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notifications-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function initNotificationList() {
+            const list = document.getElementById('notification-list');
+            if(!list) return;
+
+            list.innerHTML = '';
+            if (PLATFORM_NOTIFICATIONS.length === 0) {
+                list.innerHTML = `
+                    <div class="px-4 py-8 text-center text-xs text-slate-400">
+                        <i class="bi bi-bell-slash text-xl block mb-1"></i> No unread notifications
+                    </div>
+                `;
+                return;
+            }
+
+            PLATFORM_NOTIFICATIONS.forEach(n => {
+                const item = document.createElement('div');
+                item.className = "px-4 py-3 hover:bg-slate-50 transition-all text-xs";
+                item.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="h-2 w-2 rounded-full bg-brand-500 mt-1.5 shrink-0"></span>
+                        <div class="space-y-0.5">
+                            <p class="text-slate-700 font-medium leading-normal">${n.text}</p>
+                            <span class="text-[10px] text-slate-400 font-medium block">${n.time}</span>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function addAppNotification(text) {
+            PLATFORM_NOTIFICATIONS.unshift({
+                id: Date.now(),
+                text: text,
+                time: "Just Now"
+            });
+            initNotificationList();
+        }
+
+        function clearNotifications() {
+            PLATFORM_NOTIFICATIONS = [];
+            initNotificationList();
+        }
+
+        // Close notifications modal automatically if user clicks elsewhere
+        window.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('notifications-dropdown');
+            const bell = document.querySelector('.bi-bell');
+            if (dropdown && !dropdown.contains(e.target) && e.target !== bell && !bell.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // Toggle FAQ Accordions
+        function toggleFaq(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('i');
+            content.classList.toggle('hidden');
+            icon.classList.toggle('bi-chevron-down');
+            icon.classList.toggle('bi-chevron-up');
+        }
+    </script>
+<script>document.body.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); return }, { passive: false })</script>
+	</body>
+</html>
